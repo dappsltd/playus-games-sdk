@@ -22,12 +22,19 @@ export function createTapToStartOverlay(options: TapToStartOptions): TapToStartO
   const parent = options.parent ?? document.body;
   const mode = options.mode ?? 'dismiss-only';
   const root = document.createElement('div');
+  const content = document.createElement('div');
   const label = document.createElement('div');
   const language = getCurrentLanguage();
   let touchHint: TouchHint | null = null;
 
   root.className = 'playus-tap-start';
   root.style.pointerEvents = mode === 'dismiss-only' ? 'auto' : 'none';
+
+  // The dimming covers the whole view; label and touch hint stay in a centred 1.6 box,
+  // so a wide view neither stretches the hint nor pushes it off the bottom edge.
+  content.className = 'playus-tap-start__content';
+  content.style.background = 'transparent';
+  content.style.pointerEvents = 'none';
 
   label.className = 'playus-tap-start__label';
   label.style.background = 'transparent';
@@ -45,11 +52,12 @@ export function createTapToStartOverlay(options: TapToStartOptions): TapToStartO
   label.dir = getLanguageDirection(language);
   label.style.pointerEvents = mode === 'dismiss-only' ? 'auto' : 'none';
 
-  root.appendChild(label);
+  content.appendChild(label);
+  root.appendChild(content);
   parent.appendChild(root);
 
   if (options.touchHint !== false) {
-    touchHint = createTouchHint(options.touchHint ?? 'tap', root, '#ffffff', {
+    touchHint = createTouchHint(options.touchHint ?? 'tap', content, '#ffffff', {
       top: '64%',
     });
     touchHint.show();
